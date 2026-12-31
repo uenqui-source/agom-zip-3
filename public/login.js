@@ -1,6 +1,6 @@
 // Login com Google (Firebase Authentication) e progresso no Firestore.
 (async () => {
-  const KEYS = ["agom-es-v1", "agom-en-v1", "agom-ru-v1", "agom-lang", "agom-tour"], L = localStorage;
+  const KEYS = ["agom-es-v1", "agom-en-v1", "agom-ru-v1", "agom-lang"], L = localStorage;
   const box = document.createElement("div");
   box.style.cssText = "position:fixed;inset:0;z-index:50;background:var(--bg);color:var(--tx);padding:60px 20px;text-align:center";
   box.innerHTML = '<div style="max-width:320px;margin:auto;display:flex;flex-direction:column;gap:10px"><h1>Teach Me Agom</h1><div id="form" hidden style="display:flex;flex-direction:column;gap:10px"><input type="text" name="email" inputmode="email" autocapitalize="off" autocomplete="email" placeholder="Seu e-mail"><input type="password" name="pass" autocomplete="current-password" placeholder="Senha (6 ou mais caracteres)" style="padding:11px"><button class="pri" data-a="in">Entrar</button><button class="link" data-a="new">Criar conta</button><button class="link" data-a="google">Entrar com Google</button><button class="link" data-a="reset">Esqueci a senha</button></div><p class="hint">Carregando…</p></div>';
@@ -164,7 +164,7 @@
         L.setItem("agom-user", user.uid);
         ready = true;
         await pull();
-        box.hidden = true; window.agomReady && window.agomReady();
+        box.hidden = true;
         outWrap.hidden = false;
         outMsg.hidden = true;
         out.textContent = "Sair (" + (user.email || user.displayName || "conta") + ")";

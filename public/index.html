@@ -67,8 +67,6 @@ td.r{font:600 20px "Cormorant Garamond",serif;color:var(--hd);white-space:nowrap
 .card{-webkit-user-select:text;user-select:text}.warn{margin-top:8px;padding:8px 12px;border-left:3px solid var(--ac);background:#2a1f12;border-radius:6px;font-size:14px}
 #selbtn{position:fixed;z-index:30;padding:8px 14px;font-size:14px;box-shadow:0 6px 24px #000a}
 [hidden]{display:none!important}
-.kw{color:var(--ac)}#s-prog b{color:var(--ac)}
-#rows td.r{color:var(--ac)}
 </style>
 </head>
 <body>
@@ -78,7 +76,7 @@ td.r{font:600 20px "Cormorant Garamond",serif;color:var(--hd);white-space:nowrap
 <nav><button data-t="chat" aria-selected="true">Conversar</button><button data-t="fc" aria-selected="false">Flashcards</button><button data-t="col" aria-selected="false">Colinha</button><button data-t="txt" aria-selected="false">Textos</button><button data-t="prog" aria-selected="false">Progresso</button></nav>
 
 <section id="s-chat">
-<div class="bar"><select id="sc" class="sm" aria-label="Cenário"><option value="free">Conversa livre</option><option value="ome">Chat de vídeo aleatório</option><option value="jornada">Minha jornada</option></select><label><input type="checkbox" id="wbw"> Palavra por palavra</label><label><input type="checkbox" id="light"> Modo leve</label><button class="link" id="newchat">Nova conversa</button></div>
+<div class="bar"><select id="sc" class="sm" aria-label="Cenário"><option value="free">Conversa livre</option><option value="ome">Chat de vídeo aleatório</option></select><label><input type="checkbox" id="wbw"> Palavra por palavra</label><label><input type="checkbox" id="light"> Modo leve</label><button class="link" id="newchat">Nova conversa</button></div>
 <div id="log"></div>
 <div id="sendrow"><input type="text" id="inp" aria-label="Sua mensagem"><button class="link" id="mic" hidden>🎤 Falar</button><button class="pri" id="send">Enviar</button></div>
 <p class="hint" id="msg"></p>
@@ -484,7 +482,7 @@ function drawChat(){
  if(S.sc==="jesus")L.append(el("div","hint","Simulação feita por IA para rezar e treinar a língua. Confira as passagens na sua Bíblia."));
  if(!inSc().length){
   const b=el("div","box");
-  b.append(el("p",null,S.sc==="jornada"?"Aqui o Agom conversa com você, entende seu nível e seus objetivos e indica o próximo passo. Não é uma prova: responda em português do seu jeito.":"O Agom é seu tutor de "+T().pt+" falado de verdade, com gírias. Ele corrige suas frases e explica cada erro. Cada palavra que você digitar certinho entra na Colinha e nos flashcards. As palavras essenciais também entram, assim que o Agom as disser."));
+  b.append(el("p",null,"O Agom é seu tutor de "+T().pt+" falado de verdade, com gírias. Ele corrige suas frases e explica cada erro. Cada palavra que você digitar certinho entra na Colinha e nos flashcards. As palavras essenciais também entram, assim que o Agom as disser."));
   const g=el("button","pri","Começar a conversa");g.onclick=()=>send("(início da conversa)",true);
   b.append(g);L.append(b);return;
  }
@@ -517,8 +515,7 @@ function drawChat(){
   const tm=m.at?" · "+new Date(m.at).toLocaleString("pt-BR",{day:"numeric",month:"short",hour:"2-digit",minute:"2-digit"}):"";
   h4.append(el("span","lab","Agom responde"+tm));const b4=el("span","row");b4.style.margin="0";b4.append(...audioBtns(m.ru,GEN()));h4.append(b4);
   const r4=el("div","sent");toks(r4,m.ru,m.w||[]);
-  s4.append(h4,r4,el("div","trn",m.p));if(m.ref)s4.append(el("div","hint","Referência: "+m.ref));
-  if(m.g){const t=el("div","sec");t.append(el("div","lab","Seu tutor"),el("p",null,m.g));if(m.go){const b=el("button","pri",GO[m.go]);b.onclick=()=>goTo(m.go);t.append(b);}d.append(t);}const n4=phNote(m,m.ru);if(n4)s4.append(n4);if(m.k)s4.append(el("div","tip2","Dica de fluência: "+m.k));d.append(s4);L.append(d);
+  s4.append(h4,r4,el("div","trn",m.p));if(m.ref)s4.append(el("div","hint","Referência: "+m.ref));const n4=phNote(m,m.ru);if(n4)s4.append(n4);if(m.k)s4.append(el("div","tip2","Dica de fluência: "+m.k));d.append(s4);L.append(d);
  });
  if(busy)L.append(el("div","hint","Agom está pensando…"));
 }
@@ -544,14 +541,6 @@ async function askAI(prompt){
   return (await r.json()).data;
  }
 }
-RULES.jornada="MINHA JORNADA: você é o professor particular do aluno. Escreva a orientação no campo g, em português, curta e natural; r é só uma frase bem simples na língua estudada. Se a ficha estiver incompleta, descubra nível, o que ele já sabe, dificuldades e objetivos, uma pergunta por vez, sem parecer prova, e nunca repita o que a ficha ou a conversa já respondem. Depois recomende um caminho adaptado (referência, não obrigatória: vocabulário básico, situações reais, frases e conversa, escuta e pronúncia, conversas complexas) e UM próximo passo por vez, usando as ferramentas que já existem, sem criar exercícios iguais aos delas: Textos (go=txt, com o nível), Flashcards (go=fc), Colinha (go=col), Conversa livre (go=free), Chat de vídeo (go=ome). Acompanhe pelo resumo de estudo.";
-function journeyTxt(){
- if(S.sc!=="jornada")return "";
- const w=Object.values(S.words),u=S.used||[];
- return "\nFicha do aluno: "+JSON.stringify(S.journey||{})+"\nResumo de estudo: "+w.length+" palavras na colinha, "+w.filter(x=>x.learned).length+" aprendidas, "+u.length+" textos feitos (último nível: "+((S.txt||{}).lv||"nenhum")+"), "+S.chat.filter(m=>m.r==="u").length+" mensagens. Erros recentes: "+(S.errs.slice(0,3).map(e=>e.s).join(" | ")||"nenhum")+'\nInclua também no JSON: "g" (orientação em português), "go" ("", "txt", "fc", "col", "free" ou "ome") e "j" (ficha atualizada: {"nivel":"","conhece":"","dificuldades":"","objetivos":"","plano":""}).';
-}
-const GO={txt:"Abrir Textos",fc:"Abrir Flashcards",col:"Abrir Colinha",free:"Ir para Conversa livre",ome:"Ir para Chat de vídeo"};
-function goTo(x){if(x==="free"||x==="ome"){S.sc=x;save();drawChat();}else tab(x);}
 const inSc=()=>S.chat.filter(m=>(m.sc||"free")===S.sc);
 function turnRules(){
  const n=inSc().filter(m=>m.r==="a").length;
@@ -607,14 +596,13 @@ async function send(text,hidden,spoken){
  busy=true;$("msg").textContent="";$("inp").value="";drawChat();
  try{
   const TR=turnRules();
-  const out=await askAI(sys()+(S.light?LIGHT:"")+"\n"+(SCN[LANG][S.sc]||"Scenario: a friendly study planning talk with your student.")+TR.t+journeyTxt()+weakTxt()+"\n\nConversa até agora:\n"+(hist||"(vazia)")+"\n\nNova mensagem do aluno"+(spoken?" (spoken aloud and transcribed by speech recognition; ignore punctuation and capitalization)":"")+": "+text);
+  const out=await askAI(sys()+(S.light?LIGHT:"")+"\n"+SCN[LANG][S.sc]+TR.t+weakTxt()+"\n\nConversa até agora:\n"+(hist||"(vazia)")+"\n\nNova mensagem do aluno"+(spoken?" (spoken aloud and transcribed by speech recognition; ignore punctuation and capitalization)":"")+": "+text);
   if(!out||!out.r)throw{code:"bad"};
   if(out.c&&!hidden)out.c.s=text;else out.c=null;
   if(out.c&&!out.c.ok&&out.u!=="pt"&&(out.c.items||[]).length){S.errs.unshift({d:today(),s:text,f:out.c.f,items:out.c.items});S.errs=S.errs.slice(0,100);}
   const k=TR.allow&&out.k&&out.k!==""?out.k:"";if(k)S.tips=[...S.tips,k].slice(-60);
   if(out.c&&out.c.tip)S.ctips=[...(S.ctips||[]),out.c.tip].slice(-30);
-  if(sc==="jornada"&&out.j&&typeof out.j==="object")S.journey={...S.journey,...Object.fromEntries(Object.entries(out.j).filter(e=>e[1]))};
-  S.chat.push({r:"a",g:sc==="jornada"?out.g||"":"",go:sc==="jornada"&&GO[out.go]?out.go:"",sc,ref:sc==="jesus"?out.ref||"":"",at:Date.now(),c:out.c,ru:out.r,p:out.p||"",w:out.w||[],x:out.x||[],k});
+  S.chat.push({r:"a",sc,ref:sc==="jesus"?out.ref||"":"",at:Date.now(),c:out.c,ru:out.r,p:out.p||"",w:out.w||[],x:out.x||[],k});
   if(S.chat.length>80)S.chat=S.chat.slice(-80);
   absorbTyped(text,out,hidden);absorbSeen(out);save();head();
  }catch(e){
@@ -663,30 +651,30 @@ async function genText(){
 function drawTxt(){
  const B=$("txt"),o=S.txt;B.innerHTML="";
  if(!o){B.append(el("p","hint","Escolha o nível e toque em Novo texto. As palavras do dia a dia vão para os flashcards e a colinha. As outras ficam só na colinha até você acertar um exercício com elas."));return;}
- const box=(t,intro)=>{const d=el("div","mc"),x=el("div","sec");x.append(el("span","lab",t));if(intro)x.append(el("p","hint",intro));d.append(x);B.append(d);return x;};
+ const box=t=>{const d=el("div","mc"),x=el("div","sec");x.append(el("span","lab",t));d.append(x);B.append(d);return x;};
  const play=(t,r)=>{const b=el("button","link","🔊 Ouvir");b.onclick=()=>say(t,r);return b;};
- const rt=RATE[o.lv]||0.85,T1=box(o.lv+" · "+o.title,"Leitura e escuta: ouça o texto inteiro, depois frase por frase, repetindo em voz alta. A tradução ajuda quando travar.");
+ const rt=RATE[o.lv]||0.85,T1=box(o.lv+" · "+o.title);
  T1.append(play(o.sents.map(x=>x.t).join(" "),rt));
  o.sents.forEach(x=>{const d=el("div");d.style.margin="12px 0";d.append(el("div",null,x.t),el("div","hint",x.pr),el("div","trn",x.pt),play(x.t,rt));T1.append(d);});
- const V=box("Palavras do texto","Vocabulário: ouça cada palavra e ligue ao sentido antes dos exercícios.");
- (o.vocab||[]).forEach(v=>{const d=el("div");d.append(el("div","kw",v.w+" ("+v.pr+") = "+v.pt),play(v.w,rt));V.append(d);});
- const G=box("Gramática","Como a língua se organiza: estas regras do texto ajudam você a montar suas próprias frases.");(o.gram||[]).forEach(g=>{const p=el("p");p.append(el("span","kw",g.h+": "),g.e);G.append(p);});
+ const V=box("Palavras do texto");
+ (o.vocab||[]).forEach(v=>{const d=el("div");d.append(el("div",null,v.w+" ("+v.pr+") = "+v.pt),play(v.w,rt));V.append(d);});
+ const G=box("Gramática");(o.gram||[]).forEach(g=>G.append(el("p",null,g.h+": "+g.e)));
  const unlock=txt=>{(o.vocab||[]).forEach(v=>{const w=S.words[nz(v.w)];if(w&&nz(txt).includes(nz(v.w)))delete w.col;});save();};
  const choose=(P,it,q,after)=>{
   const d=el("div");d.style.margin="12px 0";d.append(el("div",null,q));
   const r=el("p","hint","");
   (it.o||[]).forEach((op,i)=>{const b=el("button","link",op);b.style.marginRight="14px";b.onclick=()=>{
-   const ok=i===it.a;b.style.color=r.style.color=ok?"var(--ok)":"var(--no)";if(ok){r.textContent="Isso! "+(after||"");unlock(it.q+" "+op);}else r.textContent="Quase. Releia o texto e tente outra.";};d.append(b);});
+   if(i===it.a){r.textContent="Isso! "+(after||"");unlock(it.q+" "+op);}else r.textContent="Quase. Releia o texto e tente outra.";};d.append(b);});
   d.append(r);P.append(d);
  };
- const F=box("Termine a frase","Pratique vocabulário e construção: toque na palavra que completa cada frase.");(o.fill||[]).forEach(f=>choose(F,f,f.q+"  ("+f.pt+")","Agora repita a frase em voz alta."));
- const Q=box("Você entendeu?","Compreensão: escolha a resposta sobre o sentido e o uso das palavras.");(o.quiz||[]).forEach(q=>choose(Q,q,q.q,q.why));
- const M=box("Monte a frase","Ordem das palavras: leia a frase em português e toque nas palavras na ordem certa."),x=o.sents[0],want=x.t.split(/\s+/),got=[];
+ const F=box("Termine a frase");(o.fill||[]).forEach(f=>choose(F,f,f.q+"  ("+f.pt+")","Agora repita a frase em voz alta."));
+ const Q=box("Você entendeu?");(o.quiz||[]).forEach(q=>choose(Q,q,q.q,q.why));
+ const M=box("Monte a frase (toque nas palavras na ordem)"),x=o.sents[0],want=x.t.split(/\s+/),got=[];
  const out=el("p",null,"…"),res=el("p","hint",x.pt),row=el("div");
  want.map(w=>[Math.random(),w]).sort((a,b)=>a[0]-b[0]).forEach(([,w])=>{const b=el("button","link",w);b.style.marginRight="14px";b.onclick=()=>{
   got.push(w);b.disabled=true;out.textContent=got.join(" ");
-  if(got.length===want.length){const ok=got.join(" ")===want.join(" ");res.style.color=ok?"var(--ok)":"var(--no)";res.textContent=ok?"Muito bem! Agora ouça e repita.":"Ainda não. Toque em Recomeçar.";}};row.append(b);});
- const again=el("button","link","Recomeçar");again.onclick=()=>{got.length=0;out.textContent="…";res.textContent=x.pt;res.style.color="";row.querySelectorAll("button").forEach(b=>b.disabled=false);};M.append(res,out,row,again);
+  if(got.length===want.length)res.textContent=got.join(" ")===x.t.split(/\s+/).join(" ")?"Muito bem! Agora ouça e repita.":"Ainda não. Toque em Recomeçar.";};row.append(b);});
+ const again=el("button","link","Recomeçar");again.onclick=drawTxt;M.append(res,out,row,again);
 }
 $("gen").onclick=genText;
 
@@ -887,32 +875,6 @@ document.addEventListener("selectionchange",()=>{clearTimeout(selT);selT=setTime
 const goSel=e=>{e.preventDefault();say(selTxt,0.8,curTab==="chat"?GEN():undefined);};
 sb.addEventListener("mousedown",goSel);sb.addEventListener("touchstart",e=>e.preventDefault(),{passive:false});sb.addEventListener("touchend",goSel);
 load();head();drawChat();
-</script>
-<script>
-/* apresentação para quem está chegando */
-(()=>{
-const STEPS=[["chat","#lang","Escolha aqui o idioma que quer estudar."],["chat",'[data-t="chat"]',"Conversar: fale com o Agom. Ele corrige e explica."],["chat","#sc","Conversa livre ensina gírias, o Chat de vídeo é um papo casual e Minha jornada é seu professor: comece por ela."],["chat","#wbw","Marque para ver a tradução palavra por palavra."],["chat","#inp","Escreva no idioma, em português ou misturando, e envie."],["fc",'[data-t="fc"]',"Flashcards: revise as palavras. As que você errar voltam."],["col",'[data-t="col"]',"Colinha: consulte as palavras que você juntou."],["txt","#gen","Textos: escolha o nível e toque em Novo texto para ler, ouvir e fazer exercícios."],["prog",'[data-t="prog"]',"Progresso: acompanhe sua evolução e faça backup."]];
-let i=0,card=null,mark=null;
-const unmark=()=>{if(mark)mark.style.outline="";};
-function end(){unmark();card.remove();card=null;try{localStorage.setItem("agom-tour","1");}catch(e){}window.agomSync&&agomSync();tab("chat");}
-function show(){
- const[t,sel,text]=STEPS[i];unmark();tab(t);
- mark=document.querySelector(sel);if(mark){mark.style.outline="3px solid var(--ac)";mark.scrollIntoView({block:"center"});}
- card.innerHTML="";card.append(el("div","hint",(i+1)+" de "+STEPS.length),el("p",null,text));
- const r=el("div");r.style.cssText="display:flex;gap:16px;justify-content:space-between;align-items:center";
- const btn=(n,c,f)=>{const b=el("button",c,n);b.onclick=f;r.append(b);return b;};
- btn("Pular","link",end);btn("Voltar","link",()=>{i--;show();}).disabled=!i;
- btn(i===STEPS.length-1?"Concluir":"Avançar","pri",()=>{if(i===STEPS.length-1)end();else{i++;show();}});
- card.append(r);
- const low=mark&&mark.getBoundingClientRect().top>innerHeight/2;card.style.top=low?"12px":"";card.style.bottom=low?"":"12px";
-}
-window.agomReady=()=>{
- try{if(card||localStorage.getItem("agom-tour"))return;
-  if(["es","en","ru"].some(l=>/"(chat":\[\{|words":\{")/.test(localStorage.getItem("agom-"+l+"-v1")||"")&&/"r":"u"/.test(localStorage.getItem("agom-"+l+"-v1")||"")))return;
- }catch(e){return;}
- i=0;card=el("div");card.style.cssText="position:fixed;left:12px;right:12px;max-width:420px;margin:auto;z-index:40;background:var(--pn);border:1px solid var(--ac);border-radius:12px;padding:14px";document.body.append(card);show();
-};
-})();
 </script>
 <script src="/login.js"></script>
 </body>
